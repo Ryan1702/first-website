@@ -45,19 +45,25 @@ W.W.W.....W.
 #include <bits/stdc++.h>
 using namespace std;
 
+/*
+ * 题目：N × M 的田地，'W' 是水，'.' 是干地，8 连通的水块算一个水塘，求水塘个数。
+ * 思路：八连通块计数。按行按列扫一遍，遇到没访问过的 'W' 就答案 +1，
+ *       然后从这个格子开始 DFS，把整块水都标记成已访问。
+ */
+
 #define Maxn 105                 // 田地最大 100 × 100
 
-char mp[Maxn][Maxn];             // 田地
-bool vis[Maxn][Maxn];            // 是否已经访问过
-int n, m;
+char mp[Maxn][Maxn];             // mp[i][j]：第 i 行第 j 列是 'W' 还是 '.'
+bool vis[Maxn][Maxn];            // vis[i][j]：这个格子是否已经被访问过
+int n, m;                        // 行数、列数
 
-// 八个方向（上下左右 + 四个斜角）
+// 8 个方向：上下左右 + 四个斜角
 int dx[8] = {1, -1, 0, 0, 1, 1, -1, -1};
 int dy[8] = {0, 0, 1, -1, 1, -1, 1, -1};
 
-stack<pair<int, int>> st;        // 用 STL 栈做 DFS
+stack<pair<int, int>> st;        // 用 STL 栈做「迭代版 DFS」，避免递归太深
 
-// 把与 (x, y) 连在一起的所有水格子标记掉
+// 函数：dfs —— 把与 (x, y) 连在一起的整块水都标记掉
 void dfs(int x, int y)
 {
     st.push(make_pair(x, y));
@@ -65,22 +71,22 @@ void dfs(int x, int y)
 
     while (!st.empty())
     {
-        int cx = st.top().first;
+        int cx = st.top().first;      // 当前处理的格子
         int cy = st.top().second;
         st.pop();
 
-        for (int k = 0; k < 8; k++)
+        for (int k = 0; k < 8; k++)   // 看它的 8 个邻居
         {
             int nx = cx + dx[k];
             int ny = cy + dy[k];
 
-            if (nx < 1 || nx > n || ny < 1 || ny > m)
+            if (nx < 1 || nx > n || ny < 1 || ny > m)   // 出界
                 continue;
-            if (mp[nx][ny] != 'W' || vis[nx][ny])
+            if (mp[nx][ny] != 'W' || vis[nx][ny])       // 不是水，或已经访问过
                 continue;
 
-            vis[nx][ny] = true;
-            st.push(make_pair(nx, ny));
+            vis[nx][ny] = true;       // 标记为已访问
+            st.push(make_pair(nx, ny));   // 入栈，稍后从它继续扩散
         }
     }
 }
@@ -89,7 +95,7 @@ int main()
 {
     scanf("%d %d", &n, &m);
 
-    for (int i = 1; i <= n; i++)
+    for (int i = 1; i <= n; i++)          // 初始化访问标记
     {
         for (int j = 1; j <= m; j++)
         {
@@ -100,28 +106,30 @@ int main()
     for (int i = 1; i <= n; i++)
     {
         char line[Maxn];
-        scanf("%s", line);
+        scanf("%s", line);                // 读一整行，比如 "W........WW."
         for (int j = 1; j <= m; j++)
         {
-            mp[i][j] = line[j - 1];
+            mp[i][j] = line[j - 1];       // 搬到下标从 1 开始的二维数组里
         }
     }
 
-    int cnt = 0;                 // 水塘个数
+    int cnt = 0;                          // 水塘个数
 
     for (int i = 1; i <= n; i++)
     {
         for (int j = 1; j <= m; j++)
         {
-            if (mp[i][j] == 'W' && !vis[i][j])   // 发现一个新的水塘
+            // 发现一块「还没访问过的水」-> 这是一个新水塘
+            if (mp[i][j] == 'W' && !vis[i][j])
             {
                 cnt++;
-                dfs(i, j);
+                dfs(i, j);                // 把整块水标记掉
             }
         }
     }
 
-    printf("%d\n", cnt);
+    printf("%d
+", cnt);
 
     return 0;
 }
