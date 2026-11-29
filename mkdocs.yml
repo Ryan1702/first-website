@@ -9,6 +9,42 @@ nav:
   - 教学资料:
     - 简介: teaching/index.md
     - 刷题合集: teaching/刷题合集/index.md
+    - 刷题题解（Day 11–20）:
+      - Day 11 二分查找与二分答案:
+        - P2249 查找: teaching/题解/P2249-查找.md
+        - P1873 砍树: teaching/题解/P1873-砍树.md
+        - P1577 切绳子: teaching/题解/P1577-切绳子.md
+      - Day 12 双指针:
+        - P1638 逛画展: teaching/题解/P1638-逛画展.md
+        - P1102 A-B 数对: teaching/题解/P1102-A-B数对.md
+      - Day 13 STL 容器:
+        - P5266 学籍管理: teaching/题解/P5266-学籍管理.md
+        - P5250 木材仓库: teaching/题解/P5250-木材仓库.md
+        - P1090 合并果子: teaching/题解/P1090-合并果子.md
+      - Day 14 单调栈与单调队列:
+        - P5788 单调栈: teaching/题解/P5788-单调栈.md
+        - P1886 滑动窗口: teaching/题解/P1886-滑动窗口.md
+      - Day 15 并查集与最小生成树:
+        - P3367 并查集: teaching/题解/P3367-并查集.md
+        - P1111 修复公路: teaching/题解/P1111-修复公路.md
+      - Day 16 前缀和:
+        - P8218 求区间和: teaching/题解/P8218-求区间和.md
+        - P2004 领地选择: teaching/题解/P2004-领地选择.md
+      - Day 17 差分:
+        - P2367 语文成绩: teaching/题解/P2367-语文成绩.md
+        - P3397 地毯: teaching/题解/P3397-地毯.md
+      - Day 18 栈与链表:
+        - P1739 括号匹配: teaching/题解/P1739-表达式括号匹配.md
+        - P1449 后缀表达式: teaching/题解/P1449-后缀表达式.md
+        - P1160 队列安排: teaching/题解/P1160-队列安排.md
+      - Day 19 动态规划:
+        - P1115 最大子段和: teaching/题解/P1115-最大子段和.md
+        - P1048 采药: teaching/题解/P1048-采药.md
+        - P1352 没有上司的舞会: teaching/题解/P1352-没有上司的舞会.md
+      - Day 20 图的遍历:
+        - P1443 马的遍历: teaching/题解/P1443-马的遍历.md
+        - P1596 Lake Counting: teaching/题解/P1596-LakeCounting.md
+        - P5318 查找文献: teaching/题解/P5318-查找文献.md
     - 讲义: teaching/讲义/index.md
     - 课件: teaching/课件/index.md
     - 历年考题: teaching/历年考题/index.md
