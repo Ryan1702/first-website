@@ -51,10 +51,10 @@ using namespace std;
  *       然后从这个格子开始 DFS，把整块水都标记成已访问。
  */
 
-#define Maxn 105                 // 田地最大 100 × 100
+#define Maxn 100                 // 田地最大 100 × 100
 
-char mp[Maxn][Maxn];             // mp[i][j]：第 i 行第 j 列是 'W' 还是 '.'
-bool vis[Maxn][Maxn];            // vis[i][j]：这个格子是否已经被访问过
+char mp[Maxn + 5][Maxn + 5];             // mp[i][j]：第 i 行第 j 列是 'W' 还是 '.'
+bool vis[Maxn + 5][Maxn + 5];            // vis[i][j]：这个格子是否已经被访问过
 int n, m;                        // 行数、列数
 
 // 8 个方向：上下左右 + 四个斜角
@@ -105,7 +105,7 @@ int main()
 
     for (int i = 1; i <= n; i++)
     {
-        char line[Maxn];
+        char line[Maxn + 5];
         cin >> line;                // 读一整行，比如 "W........WW."
         for (int j = 1; j <= m; j++)
         {
