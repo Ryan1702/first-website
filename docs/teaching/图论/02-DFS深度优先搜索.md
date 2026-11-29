@@ -16,6 +16,7 @@
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 // g 是邻接表（全局变量，任何函数都能直接用，不用当参数传来传去）
@@ -30,12 +31,10 @@ void dfs(int u)
 {
     vis[u] = 1;               // 进入 u 的第一件事：标记「我来过了」
 
-    for (int v : g[u])        // 枚举 u 的所有邻居
+    for (auto v : g[u])        // 枚举 u 的所有邻居
     {
         if (!vis[v])          // 邻居没走过，才继续往下走
-        {
             dfs(v);           // 递归：从 v 继续往深处走
-        }
     }
     // 走到这里说明 u 的所有邻居都处理完了，函数返回，回到上一层
 }
@@ -61,9 +60,7 @@ int main()
     for (int i = 1; i <= n; i++)
     {
         if (vis[i])
-        {
             cout << i << " ";
-        }
     }
     cout << "\n";
 

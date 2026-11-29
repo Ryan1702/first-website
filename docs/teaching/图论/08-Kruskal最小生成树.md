@@ -18,6 +18,7 @@ Kruskal 的做法非常贪心：把所有边按边权从小到大排序，依次
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 typedef long long ll;
@@ -55,7 +56,7 @@ ll kruskal()
     ll sum = 0;                // 生成树的边权和
     int cnt = 0;               // 已经选了多少条边
 
-    for (Edge e : edges)
+    for (auto e : edges)
     {
         int ru = findRoot(e.u);    // e.u 所在集合
         int rv = findRoot(e.v);    // e.v 所在集合
@@ -83,9 +84,7 @@ int main()
 
     edges.resize(m);
     for (int i = 0; i < m; i++)
-    {
         cin >> edges[i].u >> edges[i].v >> edges[i].w;
-    }
 
     cout << kruskal() << "\n";
 

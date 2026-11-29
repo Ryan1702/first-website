@@ -16,6 +16,7 @@
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 vector<vector<int>> g;         // 邻接表
@@ -37,7 +38,7 @@ void bfs()
         int u = q.front();     // 取出队头
         q.pop();
 
-        for (int v : g[u])     // 枚举 u 的邻居
+        for (auto v : g[u])     // 枚举 u 的邻居
         {
             if (dist[v] == -1) // 还没被访问过
             {
@@ -65,9 +66,7 @@ int main()
     bfs();
 
     for (int i = 1; i <= n; i++)
-    {
         cout << i << ":" << dist[i] << "\n";
-    }
 
     return 0;
 }

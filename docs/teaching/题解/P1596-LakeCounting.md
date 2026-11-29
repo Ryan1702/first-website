@@ -43,6 +43,9 @@ W.W.W.....W.
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 100                 // 田地最大 100 × 100
+
 using namespace std;
 
 /*
@@ -50,8 +53,6 @@ using namespace std;
  * 思路：八连通块计数。按行按列扫一遍，遇到没访问过的 'W' 就答案 +1，
  *       然后从这个格子开始 DFS，把整块水都标记成已访问。
  */
-
-#define Maxn 100                 // 田地最大 100 × 100
 
 char mp[Maxn + 5][Maxn + 5];             // mp[i][j]：第 i 行第 j 列是 'W' 还是 '.'
 bool vis[Maxn + 5][Maxn + 5];            // vis[i][j]：这个格子是否已经被访问过
@@ -98,9 +99,7 @@ int main()
     for (int i = 1; i <= n; i++)          // 初始化访问标记
     {
         for (int j = 1; j <= m; j++)
-        {
             vis[i][j] = false;
-        }
     }
 
     for (int i = 1; i <= n; i++)
@@ -108,9 +107,7 @@ int main()
         char line[Maxn + 5];
         cin >> line;                // 读一整行，比如 "W........WW."
         for (int j = 1; j <= m; j++)
-        {
             mp[i][j] = line[j - 1];       // 搬到下标从 1 开始的二维数组里
-        }
     }
 
     int cnt = 0;                          // 水塘个数
