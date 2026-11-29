@@ -93,7 +93,7 @@ void dfs(int x, int y)
 
 int main()
 {
-    scanf("%d %d", &n, &m);
+    cin >> n >> m;
 
     for (int i = 1; i <= n; i++)          // 初始化访问标记
     {
@@ -106,7 +106,7 @@ int main()
     for (int i = 1; i <= n; i++)
     {
         char line[Maxn];
-        scanf("%s", line);                // 读一整行，比如 "W........WW."
+        cin >> line;                // 读一整行，比如 "W........WW."
         for (int j = 1; j <= m; j++)
         {
             mp[i][j] = line[j - 1];       // 搬到下标从 1 开始的二维数组里
@@ -128,8 +128,7 @@ int main()
         }
     }
 
-    printf("%d
-", cnt);
+    cout << cnt << "\n";
 
     return 0;
 }
