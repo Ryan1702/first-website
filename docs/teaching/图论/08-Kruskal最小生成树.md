@@ -19,58 +19,67 @@ Kruskal 的做法非常贪心：把所有边按边权从小到大排序，依次
 ```cpp
 #include <bits/stdc++.h>
 
+#define Maxn 100000              // 最多 10 万个点
+
 using namespace std;
 
 typedef long long ll;
 
-// 一条边：从 u 到 v（无向边两个方向等价），边权是 w
+/*
+ * 题目：求最小生成树的边权和；图不连通输出 -1。
+ * 思路：Kruskal。把所有边按边权从小到大排序，依次尝试加入：
+ *       如果这条边的两个端点还不连通（用并查集判断），就选它；连通的话加了会成环，跳过。
+ *       选够 n - 1 条边就说明成功。
+ */
+
 struct Edge
 {
-    int u, v, w;
+    int u, v, w;                 // 一条边：连接 u、v，权值 w
 };
 
-vector<Edge> edges;            // 所有边
-vector<int> parent;            // 并查集用的父指针，parent[x] 是 x 所在集合的代表元
+vector<Edge> edges;              // 所有边
+int parent[Maxn + 5];              // 并查集：parent[x] 是 x 所在集合的代表元
 
-int n, m;                      // n = 点数，m = 边数
+int n, m;                        // 点数、边数
 
-// 找 x 所在集合的代表元（带路径压缩）
-int findRoot(int x)
-{
-    if (parent[x] == x)
-        return x;
-    return parent[x] = findRoot(parent[x]);
-}
-
-// 排序用的比较函数：边权小的排前面
-bool cmpEdge(const Edge &a, const Edge &b)
+bool cmp(Edge a, Edge b)         // 按边权从小到大排序
 {
     return a.w < b.w;
 }
 
-// Kruskal：把所有边按边权从小到大看一遍，能合并就加进生成树
+int findRoot(int x)              // 找根 + 路径压缩
+{
+    if (parent[x] == x)
+        return x;
+
+    return parent[x] = findRoot(parent[x]);
+}
+
 ll kruskal()
 {
-    sort(edges.begin(), edges.end(), cmpEdge);   // 1. 边权从小到大排序
+    sort(edges.begin(), edges.end(), cmp);   // 1. 边权小的先看
 
-    ll sum = 0;                // 生成树的边权和
-    int cnt = 0;               // 已经选了多少条边
+    ll sum = 0;                  // 生成树的边权和
+    int cnt = 0;                 // 已经选了几条边
 
     for (auto e : edges)
     {
-        int ru = findRoot(e.u);    // e.u 所在集合
-        int rv = findRoot(e.v);    // e.v 所在集合
+        int ru = findRoot(e.u);  // e.u 所在集合
+        int rv = findRoot(e.v);  // e.v 所在集合
 
-        if (ru != rv)              // 不在同一个集合：这条边不会成环，可以选
-        {
-            parent[ru] = rv;       // 合并两个集合
-            sum += e.w;            // 边权累加
-            cnt++;                 // 边数 +1
-        }
+        if (ru == rv)            // 已经连通，加进来会成环
+            continue;
+
+        parent[ru] = rv;         // 合并两个集合
+        sum += e.w;              // 这条边算进答案
+        cnt++;
+
+        if (cnt == n - 1)        // 凑够 n - 1 条边，生成树完成
+            break;
     }
 
-    if (cnt != n - 1)          // n 个点的生成树必须正好 n - 1 条边
-        return -1;             // 否则图不连通，没有最小生成树
+    if (cnt != n - 1)            // 选不到 n - 1 条边，说明图不连通
+        return -1;
 
     return sum;
 }
@@ -79,10 +88,11 @@ int main()
 {
     cin >> n >> m;
 
-    parent.resize(n + 1);
-    iota(parent.begin(), parent.end(), 0);    // 初始化并查集：每个点自成一个集合
+    for (int i = 1; i <= n; i++) // 并查集初始化
+        parent[i] = i;
 
     edges.resize(m);
+
     for (int i = 0; i < m; i++)
         cin >> edges[i].u >> edges[i].v >> edges[i].w;
 

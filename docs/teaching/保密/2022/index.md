@@ -40,46 +40,64 @@ search:
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 10                  // 矩阵最大 10 × 10
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：把矩阵按顺时针螺旋的顺序输出。
+ * 思路：模拟。定好「右、下、左、上」四个方向，一直往前走；
+ *       如果下一步越界或者已经走过，就换下一个方向。走满 m*n 个格子就结束。
+ */
 
-int m, n;
-int a[15][15];
-bool vis[15][15];
+int m, n;                        // 行数、列数
+int a[Maxn + 5][Maxn + 5];       // 矩阵
+bool vis[Maxn + 5][Maxn + 5];    // 这个格子是否已经输出过
+
+int dx[4] = {0, 1, 0, -1};       // 四个方向：右、下、左、上
+int dy[4] = {1, 0, -1, 0};
 
 int main()
 {
     cin >> m >> n;
+
     for (int i = 0; i < m; i++)
         for (int j = 0; j < n; j++)
             cin >> a[i][j];
 
-    int dx[4] = {0, 1, 0, -1};
-    int dy[4] = {1, 0, -1, 0};
+    int x = 0;                   // 当前所在的行
+    int y = 0;                   // 当前所在的列
+    int dir = 0;                 // 当前方向（0 表示向右）
+    int cnt = 0;                 // 已经输出多少个
+    bool first = true;           // 控制空格
 
-    int x = 0, y = 0, dir = 0, cnt = 0;
-    bool first = true;
-    while (cnt < m * n)
+    while (cnt < m * n)          // 还有格子没输出
     {
         if (!first)
             cout << " ";
         first = false;
-        cout << a[x][y];
-        vis[x][y] = true;
+
+        cout << a[x][y];         // 输出当前格子
+        vis[x][y] = true;        // 标记已输出
         cnt++;
 
-        int nx = x + dx[dir], ny = y + dy[dir];
+        int nx = x + dx[dir];    // 试着往当前方向走一步
+        int ny = y + dy[dir];
+
         if (nx < 0 || nx >= m || ny < 0 || ny >= n || vis[nx][ny])
         {
-            dir = (dir + 1) % 4;
+            dir = (dir + 1) % 4; // 走不了就换方向
             nx = x + dx[dir];
             ny = y + dy[dir];
         }
+
         x = nx;
         y = ny;
     }
+
     cout << "\n";
+
     return 0;
 }
 ```
@@ -94,75 +112,98 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 typedef long long ll;
 
-// 元素符号对应的质量
-ll weight(char c)
+/*
+ * 题目：算化学式的相对分子质量（只含 C、H、O，可以带括号，括号不嵌套）。
+ * 思路：从左往右扫：元素后面跟数字就乘上去；
+ *       遇到括号先算括号内的总质量，再乘括号后面的倍数。
+ */
+
+string s;                        // 分子式
+
+ll weight(char c)                // 元素对应的相对原子质量
 {
     if (c == 'H')
         return 1;
+
     if (c == 'C')
         return 12;
+
     return 16;
 }
 
 int main()
 {
-    string s;
     cin >> s;
 
-    ll total = 0;
-    int i = 0, len = s.size();
+    ll total = 0;                // 总质量
+    int i = 0;
+    int len = (int)s.size();
+
     while (i < len)
     {
-        if (s[i] == '(')
+        if (s[i] == '(')         // 遇到括号
         {
             i++;
-            ll group = 0;
+            ll group = 0;        // 括号内的总质量
+
             while (s[i] != ')')
             {
                 ll w = weight(s[i]);
                 i++;
+
                 ll cnt = 0;
                 while (i < len && isdigit(s[i]))
                 {
                     cnt = cnt * 10 + (s[i] - '0');
                     i++;
                 }
+
                 if (cnt == 0)
                     cnt = 1;
+
                 group += w * cnt;
             }
-            i++;
-            ll mult = 0;
+
+            i++;                 // 跳过 ')'
+
+            ll mult = 0;         // 括号后面的倍数
             while (i < len && isdigit(s[i]))
             {
                 mult = mult * 10 + (s[i] - '0');
                 i++;
             }
+
             if (mult == 0)
                 mult = 1;
+
             total += group * mult;
         }
-        else
+        else                     // 普通元素
         {
             ll w = weight(s[i]);
             i++;
+
             ll cnt = 0;
             while (i < len && isdigit(s[i]))
             {
                 cnt = cnt * 10 + (s[i] - '0');
                 i++;
             }
+
             if (cnt == 0)
                 cnt = 1;
+
             total += w * cnt;
         }
     }
 
     cout << total << "\n";
+
     return 0;
 }
 ```
@@ -177,82 +218,95 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 1000                // 最多 1000 次操作
+
 using namespace std;
 
 typedef long long ll;
 
+/*
+ * 题目：n 个人依次操作：0 表示排队到队尾；1 x y 表示插到 x 前面，
+ *       并且插队位置后面所有人的怒气值加 y。怒气总和超过 M 时，
+ *       所有插队的人被赶走、剩下的人怒气清零。
+ * 思路：直接用 vector 模拟队伍，每次插入、加怒气、检查阈值，N ≤ 1000 完全够。
+ */
+
 struct Person
 {
-    int id;
-    ll anger;
-    bool inserted;    // 是不是插队进来的
+    int id;                      // 编号
+    ll anger;                    // 怒气值
+    bool inserted;               // 是不是插队进来的
 };
+
+int n;                           // 操作次数
+ll M;                            // 怒气阈值
+vector<Person> q;                // 当前队伍
+ll sum = 0;                      // 队伍怒气总和
 
 int main()
 {
-    int n;
-    ll M;
     cin >> n >> M;
 
-    vector<Person> q;
-    ll sum = 0;
-
-    for (int i = 1; i <= n; i++)
+    for (int t = 1; t <= n; t++)
     {
         int op;
         cin >> op;
-        if (op == 0)
+
+        if (op == 0)             // 正常排队：加到队尾
         {
-            q.push_back({i, 0, false});
+            q.push_back({t, 0, false});
         }
-        else
+        else                     // 插队：插到 x 前面
         {
             int x;
             ll y;
             cin >> x >> y;
 
-            int pos = 0;
+            int pos = 0;         // 找到 x 在队伍里的位置
             for (int k = 0; k < (int)q.size(); k++)
             {
                 if (q[k].id == x)
                     pos = k;
             }
 
-            q.insert(q.begin() + pos, {i, 0, true});
+            q.insert(q.begin() + pos, {t, 0, true});   // 插到 x 前面
 
-            // 插队位置后面的所有人都加怒气
-            for (int k = pos + 1; k < (int)q.size(); k++)
+            for (int k = pos + 1; k < (int)q.size(); k++)   // 插队位置后面的人加怒气
             {
                 q[k].anger += y;
                 sum += y;
             }
         }
 
-        // 怒气总和超过阈值：赶走所有插队者，怒气清零
-        if (sum > M)
+        if (sum > M)             // 怒气超阈值：赶走所有插队的人，怒气清零
         {
             vector<Person> keep;
-            for (Person p : q)
+
+            for (auto p : q)
             {
-                if (!p.inserted)
+                if (!p.inserted) // 只留下正常排队的人
                 {
                     p.anger = 0;
                     keep.push_back(p);
                 }
             }
+
             q = keep;
             sum = 0;
         }
     }
 
-    for (int k = 0; k < (int)q.size(); k++)
+    for (int k = 0; k < (int)q.size(); k++)   // 输出最终队伍
     {
         if (k > 0)
             cout << " ";
         cout << q[k].id;
     }
     cout << "\n";
-    cout << sum << "\n";
+
+    cout << sum << "\n";         // 输出最终怒气总和
+
     return 0;
 }
 ```
@@ -267,17 +321,24 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 10                  // n ≤ 9
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：按字典序输出 1 ~ n 的所有全排列。
+ * 思路：DFS 逐位填数，每次从小到大试没用过的数字，
+ *       这样天然就是字典序；填满 n 位就输出一组。
+ */
 
-int n;
-int a[10];
-bool used[10];
+int n;                           // 排列长度
+int a[Maxn + 5];                 // 当前正在构造的排列
+bool used[Maxn + 5];             // used[x]：数字 x 是否已经用过
 
-void dfs(int dep)
+void dfs(int dep)                // 正在填第 dep 位
 {
-    if (dep == n)
+    if (dep == n)                // 填满了，输出一组
     {
         for (int i = 0; i < n; i++)
         {
@@ -288,14 +349,16 @@ void dfs(int dep)
         cout << "\n";
         return;
     }
-    for (int v = 1; v <= n; v++)
+
+    for (int v = 1; v <= n; v++) // 从小到大试每个数
     {
-        if (used[v])
+        if (used[v])             // 用过了就跳过
             continue;
-        used[v] = true;
-        a[dep] = v;
-        dfs(dep + 1);
-        used[v] = false;
+
+        used[v] = true;          // 标记用过
+        a[dep] = v;              // 填进当前位
+        dfs(dep + 1);            // 继续填下一位
+        used[v] = false;         // 回溯：撤销标记
     }
 }
 
@@ -303,6 +366,7 @@ int main()
 {
     cin >> n;
     dfs(0);
+
     return 0;
 }
 ```
@@ -317,52 +381,76 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 100000              // 最多 10 万个数
+
 using namespace std;
 
 typedef long long ll;
 
-int n;
-ll a[100005];
-ll pre[100005];     // 前缀和
-int L[100005], R[100005];
+/*
+ * 题目：对每个非空连续区间，求「区间最小值 × 区间和」的最大值。
+ * 思路：反过来想——枚举「谁是区间里的最小值」，再用单调栈求出
+ *       以 a[i] 为最小值时能往左右扩到哪（[L, R]），区间和用前缀和 O(1) 算。
+ */
+
+int n;                           // 数组长度
+ll a[Maxn + 5];                  // 原数组
+ll pre[Maxn + 5];                // 前缀和
+int L[Maxn + 5];                 // L[i]：以 a[i] 为最小值时，左边界
+int R[Maxn + 5];                 // R[i]：右边界
 
 int main()
 {
     cin >> n;
+
     for (int i = 1; i <= n; i++)
     {
         cin >> a[i];
-        pre[i] = pre[i - 1] + a[i];
+        pre[i] = pre[i - 1] + a[i];   // 前缀和
     }
 
-    // 左边第一个严格更小的位置
-    stack<int> st;
-    for (int i = 1; i <= n; i++)
+    stack<int> st;               // 单调栈，存下标
+
+    for (int i = 1; i <= n; i++) // 左边第一个严格更小的位置
     {
         while (!st.empty() && a[st.top()] >= a[i])
             st.pop();
-        L[i] = st.empty() ? 1 : st.top() + 1;
+
+        if (st.empty())
+            L[i] = 1;
+        else
+            L[i] = st.top() + 1;
+
         st.push(i);
     }
 
-    // 右边第一个小于等于的位置（这样区间不会重复计算）
-    st = stack<int>();
-    for (int i = n; i >= 1; i--)
+    while (!st.empty())          // 清空栈，准备算右边
+        st.pop();
+
+    for (int i = n; i >= 1; i--) // 右边第一个小于等于的位置（这样区间不重复）
     {
         while (!st.empty() && a[st.top()] > a[i])
             st.pop();
-        R[i] = st.empty() ? n : st.top() - 1;
+
+        if (st.empty())
+            R[i] = n;
+        else
+            R[i] = st.top() - 1;
+
         st.push(i);
     }
 
     ll ans = 0;
+
     for (int i = 1; i <= n; i++)
     {
-        ll sum = pre[R[i]] - pre[L[i] - 1];
-        ans = max(ans, a[i] * sum);
+        ll sum = pre[R[i]] - pre[L[i] - 1];   // 区间和
+        ans = max(ans, a[i] * sum);           // 区间最小值 × 区间和
     }
 
     cout << ans << "\n";
+
     return 0;
 }
 ```
@@ -377,53 +465,75 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 100000              // 最多 10 万个数
+
 using namespace std;
 
 typedef long long ll;
 
-int n, m;
-ll a[100005];
-ll b[100005];
-bool removed[100005];
+/*
+ * 题目：给定数组 A、B，把 A 中「出现在 B 里」的数删掉：
+ *       同一个数最多删一次，而且删的是它在 A 中最靠右的那一次出现。
+ * 思路：先记下 A 中每个数最右的位置；再对 B 里每个不同的数删一次最右位置；
+ *       最后按原顺序输出没被删的元素。
+ */
+
+int n, m;                        // A 的长度、B 的长度
+ll a[Maxn + 5];                  // 数组 A
+ll b[Maxn + 5];                  // 数组 B
+bool removed[Maxn + 5];          // removed[i]：A[i] 是否被删掉
 
 int main()
 {
     cin >> n >> m;
+
     for (int i = 1; i <= n; i++)
         cin >> a[i];
+
     for (int i = 1; i <= m; i++)
         cin >> b[i];
 
-    // 记录 A 中每个数最靠右的位置
-    map<ll, int> lastPos;
+    map<ll, int> lastPos;        // 每个数在 A 中最右的位置
+
     for (int i = 1; i <= n; i++)
         lastPos[a[i]] = i;
 
-    // 每个讨厌的数只删一次：删它在 A 中最靠右的那次出现
     for (int i = 1; i <= m; i++)
     {
         auto it = lastPos.find(b[i]);
-        if (it == lastPos.end())
+
+        if (it == lastPos.end()) // A 里没有这个数
             continue;
-        if (it->second == -1)
+
+        if (it->second == -1)    // 这个数已经处理过了
             continue;
-        removed[it->second] = true;
-        it->second = -1;       // 标记这个数已经处理过
+
+        removed[it->second] = true;   // 删掉最右的那次出现
+        it->second = -1;              // 标记为已处理
     }
 
-    bool first = true;
+    bool first = true;           // 控制空格
+    bool empty = true;           // 是不是一个都没剩
+
     for (int i = 1; i <= n; i++)
     {
         if (removed[i])
             continue;
+
         if (!first)
             cout << " ";
+
         first = false;
+        empty = false;
         cout << a[i];
     }
-    if (first)
+
+    if (empty)
         cout << "EMPTY";
+
     cout << "\n";
+
     return 0;
 }
 ```
@@ -438,40 +548,58 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 typedef long long ll;
 
+/*
+ * 题目：把 n 分解质因数，输出成 2 ^ 2 * 3 ^ 2 这种带空格的形式。
+ * 思路：从 2 试除到 √n，能整除就统计指数；最后剩下的 n > 1 本身就是质数。
+ *       注意输出格式：^ 和 * 两边各有一个空格，指数为 1 时不写。
+ */
+
+ll n;                            // 要分解的数
+
 int main()
 {
-    ll n;
     cin >> n;
 
-    bool first = true;
+    bool first = true;           // 是不是第一个质因数
+
     for (ll p = 2; p * p <= n; p++)
     {
-        if (n % p != 0)
+        if (n % p != 0)          // 除不尽，换下一个
             continue;
-        int cnt = 0;
+
+        int cnt = 0;             // 这个质因数的指数
+
         while (n % p == 0)
         {
             n /= p;
             cnt++;
         }
+
         if (!first)
             cout << " * ";
+
         first = false;
         cout << p;
+
         if (cnt > 1)
             cout << " ^ " << cnt;
     }
-    if (n > 1)
+
+    if (n > 1)                   // 剩下的大于 1，是一个质数
     {
         if (!first)
             cout << " * ";
+
         cout << n;
     }
+
     cout << "\n";
+
     return 0;
 }
 ```
@@ -486,14 +614,20 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define eps 1e-7                 // 二分精度
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：求四次方程 a x^4 + b x^3 + c x^2 + d x + e = k 在 [L, R] 内的唯一实根，保留 6 位小数。
+ * 思路：题目保证函数在 [L, R] 上严格单调，所以直接二分：
+ *       每次判断根在中点左边还是右边，区间不断缩小到长度小于 eps。
+ */
 
-double a, b, c, d, e, k, L, R;
-const double eps = 1e-7;
+double a, b, c, d, e, k, L, R;   // 系数和区间端点
 
-double f(double x)
+double f(double x)               // 把 x 代入方程
 {
     return a * x * x * x * x + b * x * x * x + c * x * x + d * x + e - k;
 }
@@ -502,14 +636,16 @@ int main()
 {
     cin >> a >> b >> c >> d >> e >> k >> L >> R;
 
-    double fl = f(L), fr = f(R);
-    while (R - L > eps)
+    double fl = f(L);            // 左端点的函数值
+
+    while (R - L > eps)          // 区间还没缩到足够小
     {
         double mid = (L + R) / 2;
         double fm = f(mid);
-        if (fl * fm <= 0)
+
+        if (fl * fm <= 0)        // 异号：根在左半边
             R = mid;
-        else
+        else                     // 同号：根在右半边
         {
             L = mid;
             fl = fm;
@@ -517,6 +653,7 @@ int main()
     }
 
     printf("%.6f\n", (L + R) / 2);
+
     return 0;
 }
 ```

@@ -19,31 +19,37 @@
 
 using namespace std;
 
-vector<vector<int>> g;         // 邻接表
-vector<int> dist;              // dist[u] = 从起点走到 u 最少要走几步；-1 表示走不到
+/*
+ * 题目：从起点 s 出发做 BFS，求到每个点的最少步数（走不到输出 -1）。
+ * 思路：BFS 是「一层一层往外扩」：先处理距离 1 的点，再处理距离 2 的点……
+ *       因为是按距离从小到大处理的，第一次走到某个点时走的就是最短路。
+ *       BFS 必须用队列（先进先出）。
+ */
 
-int n, m, s;                   // n = 点数，m = 边数，s = 起点
+vector<vector<int>> g;           // 邻接表
+vector<int> dist;                // dist[u]：从 s 走到 u 的最少步数，-1 表示走不到
 
-// 广度优先搜索：从起点一层一层往外扩，第一次到达某个点时，走的就是最短路
+int n, m, s;                     // 点数、边数、起点
+
 void bfs()
 {
-    dist.assign(n + 1, -1);    // 一开始所有点都当作「走不到」
-    queue<int> q;              // STL 队列，存「已经知道距离、但还没扩展邻居」的点
+    dist.assign(n + 1, -1);      // 一开始所有点都当作走不到
+    queue<int> q;                // STL 队列：存「已经知道距离、但还没扩展邻居」的点
 
-    dist[s] = 0;               // 起点到自己距离是 0
+    dist[s] = 0;                 // 起点到自己 0 步
     q.push(s);
 
     while (!q.empty())
     {
-        int u = q.front();     // 取出队头
+        int u = q.front();       // 取出队头
         q.pop();
 
-        for (auto v : g[u])     // 枚举 u 的邻居
+        for (auto v : g[u])      // 枚举 u 的邻居
         {
-            if (dist[v] == -1) // 还没被访问过
+            if (dist[v] == -1)   // 第一次走到 v
             {
-                dist[v] = dist[u] + 1;   // 由 u 走一步到 v
-                q.push(v);               // v 入队，之后再用它去扩展别的点
+                dist[v] = dist[u] + 1;   // 由 u 再走一步
+                q.push(v);               // v 入队，稍后用它继续扩展
             }
         }
     }
@@ -59,6 +65,7 @@ int main()
     {
         int u, v;
         cin >> u >> v;
+
         g[u].push_back(v);
         g[v].push_back(u);
     }

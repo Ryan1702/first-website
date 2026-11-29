@@ -40,25 +40,33 @@ search:
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：每行是一句诗，判断上下半句的最后一个拼音是否都以 ong 结尾；
+ *       是就把下半句最后三个字换成 qiao ben zhong，否则输出 Skipped。
+ * 思路：按逗号把句子拆成两半，按空格拆成拼音，分别看最后一个拼音的结尾即可。
+ */
 
-// 判断一个拼音是否以 ong 结尾
-bool endsWithOng(const string &w)
+string line;                     // 当前这一行诗
+
+bool endsWithOng(string w)       // 判断一个拼音是否以 ong 结尾
 {
-    if (w.size() < 3)
+    if (w.size() < 3)            // 太短，肯定不是
         return false;
+
     return w.substr(w.size() - 3) == "ong";
 }
 
-vector<string> split(const string &s)
+vector<string> split(string s)   // 按空格切词
 {
     vector<string> res;
     string cur;
-    for (char ch : s)
+
+    for (auto ch : s)
     {
-        if (ch == ' ')
+        if (ch == ' ')           // 遇到空格就收一个词
         {
             if (!cur.empty())
             {
@@ -66,42 +74,48 @@ vector<string> split(const string &s)
                 cur.clear();
             }
         }
-        else
+        else                     // 否则继续拼
         {
             cur += ch;
         }
     }
+
     if (!cur.empty())
         res.push_back(cur);
+
     return res;
 }
 
 int main()
 {
-    int n;
+    int n;                       // 诗的数量
     cin >> n;
-    cin.ignore();
+    cin.ignore();                // 吃掉第一行末尾的换行，后面 getline 才不会读到空行
 
-    for (int t = 0; t < n; t++)
+    while (n--)
     {
-        string line;
         getline(cin, line);
-        if (!line.empty() && line.back() == '.')
+
+        if (!line.empty() && line.back() == '.')   // 去掉句末的句号
             line.pop_back();
 
-        int comma = line.find(',');
-        string firstPart = line.substr(0, comma);
-        string secondPart = line.substr(comma + 1);
+        int comma = line.find(',');                // 找到逗号的位置
+
+        string firstPart = line.substr(0, comma);          // 上半句
+        string secondPart = line.substr(comma + 1);        // 下半句（开头有个空格，切词时会自动忽略）
 
         vector<string> fw = split(firstPart);
         vector<string> sw = split(secondPart);
 
-        if (endsWithOng(fw.back()) && endsWithOng(sw.back()))
+        if (endsWithOng(fw.back()) && endsWithOng(sw.back()))   // 两个尾字都押 ong
         {
             cout << firstPart << ",";
-            int keep = sw.size() - 3;
+
+            int keep = (int)sw.size() - 3;    // 下半句保留前 keep 个拼音
+
             for (int i = 0; i < keep; i++)
                 cout << " " << sw[i];
+
             cout << " qiao ben zhong.\n";
         }
         else
@@ -109,6 +123,7 @@ int main()
             cout << "Skipped\n";
         }
     }
+
     return 0;
 }
 ```
@@ -123,14 +138,20 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define eps 1e-7                 // 二分精度
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：求四次方程 a x^4 + b x^3 + c x^2 + d x + e = k 在 [L, R] 内的唯一实根，保留 6 位小数。
+ * 思路：题目保证函数在 [L, R] 上严格单调，所以直接二分：
+ *       每次看根在中点的左边还是右边，区间不断缩小，直到长度小于 eps。
+ */
 
-double a, b, c, d, e, k, L, R;
-const double eps = 1e-7;
+double a, b, c, d, e, k, L, R;   // 方程系数和区间端点
 
-double f(double x)
+double f(double x)               // 把 x 带进方程，返回等号左边的差
 {
     return a * x * x * x * x + b * x * x * x + c * x * x + d * x + e - k;
 }
@@ -139,21 +160,24 @@ int main()
 {
     cin >> a >> b >> c >> d >> e >> k >> L >> R;
 
-    double fl = f(L);
-    while (R - L > eps)
+    double fl = f(L);            // 区间左端点的函数值
+
+    while (R - L > eps)          // 区间还比较宽就继续二分
     {
         double mid = (L + R) / 2;
         double fm = f(mid);
-        if (fl * fm <= 0)
+
+        if (fl * fm <= 0)        // 异号：根在左半边
             R = mid;
-        else
+        else                     // 同号：根在右半边
         {
             L = mid;
             fl = fm;
         }
     }
 
-    printf("%.6f\n", (L + R) / 2);
+    printf("%.6f\n", (L + R) / 2);   // 输出中点，保留 6 位小数
+
     return 0;
 }
 ```
@@ -168,75 +192,99 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 typedef long long ll;
 
-// 元素符号对应的质量
-ll weight(char c)
+/*
+ * 题目：算化学式（只含 C、H、O，可以有括号）的相对分子质量。
+ * 思路：从左往右扫：遇到元素就读它后面的数字（没有就是一），
+ *       遇到左括号就先算括号内的总质量，读完右括号再乘括号后面的数字。
+ *       题目保证括号不嵌套，所以一层就够。
+ */
+
+string s;                        // 分子式
+
+ll weight(char c)                // 元素对应的相对原子质量
 {
     if (c == 'H')
         return 1;
+
     if (c == 'C')
         return 12;
-    return 16;
+
+    return 16;                   // 只剩 O
 }
 
 int main()
 {
-    string s;
     cin >> s;
 
-    ll total = 0;
-    int i = 0, len = s.size();
+    ll total = 0;                // 总质量
+    int i = 0;                   // 当前扫描到的位置
+    int len = (int)s.size();
+
     while (i < len)
     {
-        if (s[i] == '(')
+        if (s[i] == '(')         // 遇到括号：先算整组的质量
         {
             i++;
             ll group = 0;
-            while (s[i] != ')')
+
+            while (s[i] != ')')  // 逐个元素累加
             {
                 ll w = weight(s[i]);
                 i++;
-                ll cnt = 0;
+
+                ll cnt = 0;      // 读后面的数字
                 while (i < len && isdigit(s[i]))
                 {
                     cnt = cnt * 10 + (s[i] - '0');
                     i++;
                 }
-                if (cnt == 0)
+
+                if (cnt == 0)    // 没有数字就是 1 个
                     cnt = 1;
+
                 group += w * cnt;
             }
-            i++;
-            ll mult = 0;
+
+            i++;                 // 跳过 ')'
+
+            ll mult = 0;         // 读括号后面的倍数
             while (i < len && isdigit(s[i]))
             {
                 mult = mult * 10 + (s[i] - '0');
                 i++;
             }
+
             if (mult == 0)
                 mult = 1;
+
             total += group * mult;
         }
-        else
+        else                     // 普通元素
         {
             ll w = weight(s[i]);
             i++;
+
             ll cnt = 0;
             while (i < len && isdigit(s[i]))
             {
                 cnt = cnt * 10 + (s[i] - '0');
                 i++;
             }
+
             if (cnt == 0)
                 cnt = 1;
+
             total += w * cnt;
         }
     }
 
     cout << total << "\n";
+
     return 0;
 }
 ```
@@ -251,27 +299,37 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 typedef long long ll;
 
+/*
+ * 题目：a 个支持者（说真话，公主也是）、b 个反对者（说假话）、c 个中立者（随便说）。
+ *       问最坏情况下最少问几次能确定公主在哪个房间；不可能则输出 NO。
+ * 思路：这是一道结论题。如果支持者不比「反对 + 中立」多，就永远无法确定；
+ *       否则最少要问 2(b+c)+1 次（先把不可靠的人排除掉，再多问一次拿可靠答案）。
+ *       特别地，a=1 且 b=c=0 时只有公主一人，一次都不用问。
+ */
+
 int main()
 {
-    ll a, b, c;
+    ll a, b, c;                  // 支持者、反对者、中立者
     cin >> a >> b >> c;
 
-    // 说真话的人不够多，最坏情况下无法确定
-    if (a <= b + c)
+    if (a <= b + c)              // 说真话的人不够多，无法保证
     {
         cout << "NO\n";
         return 0;
     }
 
     cout << "YES\n";
-    if (a == 1 && b == 0 && c == 0)
+
+    if (a == 1 && b == 0 && c == 0)   // 只有公主一个人
         cout << 0 << "\n";
     else
         cout << 2 * (b + c) + 1 << "\n";
+
     return 0;
 }
 ```
@@ -286,89 +344,99 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：模拟 Word 编辑（光标移动、插入/替换模式、退格），输出最终文档内容。
+ * 思路：用两个双端队列把光标「夹」出来：
+ *       left 存光标前面的字符，right 存光标后面的字符（right 的第一个就是光标所在位置）。
+ *       Home/End 把一侧整体搬到另一侧，左右键各搬一个，输入字符往 left 末尾加，
+ *       替换模式改 right 的第一个，退格删 left 末尾。
+ */
+
+string s;                        // 按键序列
+deque<char> leftPart;            // 光标左侧的字符
+deque<char> rightPart;           // 光标右侧的字符（front 就是光标处）
+bool insertMode = true;          // 是否是插入模式（初始是）
 
 int main()
 {
-    string s;
     getline(cin, s);
 
-    // left：光标前的字符；right：光标后的字符（front 就是光标处）
-    deque<char> left, right;
-    bool insertMode = true;
-
-    for (char ch : s)
+    for (auto ch : s)
     {
-        if (ch == '[')
+        if (ch == '[')           // Home：光标移到最前，左边全部搬到右边
         {
-            while (!left.empty())
+            while (!leftPart.empty())
             {
-                right.push_front(left.back());
-                left.pop_back();
+                rightPart.push_front(leftPart.back());
+                leftPart.pop_back();
             }
         }
-        else if (ch == ']')
+        else if (ch == ']')      // End：光标移到最后，右边全部搬到左边
         {
-            while (!right.empty())
+            while (!rightPart.empty())
             {
-                left.push_back(right.front());
-                right.pop_front();
+                leftPart.push_back(rightPart.front());
+                rightPart.pop_front();
             }
         }
-        else if (ch == '{')
+        else if (ch == '{')      // 左移一格
         {
-            if (!left.empty())
+            if (!leftPart.empty())
             {
-                right.push_front(left.back());
-                left.pop_back();
+                rightPart.push_front(leftPart.back());
+                leftPart.pop_back();
             }
         }
-        else if (ch == '}')
+        else if (ch == '}')      // 右移一格
         {
-            if (!right.empty())
+            if (!rightPart.empty())
             {
-                left.push_back(right.front());
-                right.pop_front();
+                leftPart.push_back(rightPart.front());
+                rightPart.pop_front();
             }
         }
-        else if (ch == '-')
+        else if (ch == '-')      // 切换插入 / 替换模式
         {
             insertMode = !insertMode;
         }
-        else if (ch == '=')
+        else if (ch == '=')      // 退格：删掉光标前一个字符
         {
-            if (!left.empty())
-                left.pop_back();
+            if (!leftPart.empty())
+                leftPart.pop_back();
         }
-        else
+        else                     // 普通字符
         {
-            if (insertMode)
+            if (insertMode)      // 插入：放到光标前面
             {
-                left.push_back(ch);
+                leftPart.push_back(ch);
             }
-            else
+            else                 // 替换：换掉光标处的字符
             {
-                if (right.empty())
+                if (rightPart.empty())          // 光标在末尾，只能追加
                 {
-                    left.push_back(ch);
+                    leftPart.push_back(ch);
                 }
                 else
                 {
-                    right.front() = ch;
-                    left.push_back(right.front());
-                    right.pop_front();
+                    rightPart.front() = ch;     // 改掉光标处字符
+                    leftPart.push_back(rightPart.front());   // 光标右移
+                    rightPart.pop_front();
                 }
             }
         }
     }
 
-    for (char ch : left)
+    for (auto ch : leftPart)     // 左边原样输出
         cout << ch;
-    for (char ch : right)
+
+    for (auto ch : rightPart)    // 右边顺序输出
         cout << ch;
+
     cout << "\n";
+
     return 0;
 }
 ```
@@ -383,22 +451,29 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 1000                // 最多 1000 种月饼
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：每种月饼有库存和总售价，市场最多需要 D 万吨，
+ *       可以只卖一部分，问最大总收益（保留两位小数）。
+ * 思路：贪心。先算每种月饼的「单价 = 总售价 / 库存」，按单价从高到低卖；
+ *       能卖完就卖完，库存不够需求量就卖一部分。
+ */
 
-struct Item
+struct Mooncake
 {
-    double stock;
-    double price;
+    double stock;                // 库存量
+    double price;                // 全部库存的总售价
 };
 
-int n;
-double D;
-Item it[1005];
+int n;                           // 月饼种类数
+double D;                        // 市场最大需求量
+Mooncake mk[Maxn + 5];           // 所有月饼
 
-// 单价高的先卖
-bool cmp(Item x, Item y)
+bool cmp(Mooncake x, Mooncake y) // 按单价从高到低排序
 {
     return x.price / x.stock > y.price / y.stock;
 }
@@ -406,29 +481,36 @@ bool cmp(Item x, Item y)
 int main()
 {
     cin >> n >> D;
-    for (int i = 0; i < n; i++)
-        cin >> it[i].stock;
-    for (int i = 0; i < n; i++)
-        cin >> it[i].price;
 
-    sort(it, it + n, cmp);
+    for (int i = 0; i < n; i++)
+        cin >> mk[i].stock;
 
-    double profit = 0;
-    for (int i = 0; i < n && D > 0; i++)
+    for (int i = 0; i < n; i++)
+        cin >> mk[i].price;
+
+    sort(mk, mk + n, cmp);       // 单价高的先卖
+
+    double profit = 0;           // 总收益
+
+    for (int i = 0; i < n; i++)
     {
-        if (it[i].stock <= D)
+        if (D <= 0)              // 需求已经卖够了
+            break;
+
+        if (mk[i].stock <= D)    // 这种月饼能全部卖完
         {
-            profit += it[i].price;
-            D -= it[i].stock;
+            profit += mk[i].price;
+            D -= mk[i].stock;
         }
-        else
+        else                     // 只卖需求量那么多
         {
-            profit += it[i].price / it[i].stock * D;
+            profit += mk[i].price / mk[i].stock * D;
             D = 0;
         }
     }
 
     printf("%.2f\n", profit);
+
     return 0;
 }
 ```
@@ -443,41 +525,62 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 typedef long long ll;
 
+/*
+ * 题目：多组数据，每行一个整数，做质因数分解，输出成 2^2*3^2 这种形式。
+ * 思路：从 2 开始试除到 √n，能整除就统计指数；最后如果 n > 1，
+ *       说明剩下的本身就是质数，直接输出。
+ */
+
+string s;                        // 这一行读进来的内容（其实只用到数字部分）
+
 int main()
 {
     ll n;
-    while (cin >> n)
+
+    while (cin >> n)             // 读到文件结束
     {
-        vector<pair<ll, int>> res;
+        bool first = true;       // 是不是第一个质因数（控制 * 的输出）
+
         for (ll p = 2; p * p <= n; p++)
         {
-            if (n % p != 0)
+            if (n % p != 0)      // 不能整除，跳过
                 continue;
-            int cnt = 0;
-            while (n % p == 0)
+
+            int cnt = 0;         // 这个质因数的指数
+
+            while (n % p == 0)   // 一直除，直到除不尽
             {
                 n /= p;
                 cnt++;
             }
-            res.push_back({p, cnt});
-        }
-        if (n > 1)
-            res.push_back({n, 1});
 
-        for (int i = 0; i < (int)res.size(); i++)
-        {
-            if (i > 0)
+            if (!first)
                 cout << "*";
-            cout << res[i].first;
-            if (res[i].second > 1)
-                cout << "^" << res[i].second;
+
+            cout << p;
+
+            if (cnt > 1)         // 指数为 1 时不输出 ^1
+                cout << "^" << cnt;
+
+            first = false;
         }
+
+        if (n > 1)               // 剩下的大于 1，本身是质数
+        {
+            if (!first)
+                cout << "*";
+
+            cout << n;
+        }
+
         cout << "\n";
     }
+
     return 0;
 }
 ```
@@ -492,54 +595,78 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：六位数字 ID，每次可以把任意一位改成 0~9，
+ *       求最少改几次能让「前三位之和」等于「后三位之和」。
+ * 思路：贪心。先算两边的和差；把每一位「最多能贡献多少改变量」收集起来：
+ *       想让左边变小就取这一位的数字本身，想让它变大就取 9 - 数字（右边同理反过来）。
+ *       从大到小排序，取够差值需要的次数即可。
+ */
+
+string s;                        // 六位 ID
+int gain[10];                    // 每一位最多能贡献多少改变量
+int cnt = 0;                     // 一共收集了多少个贡献
 
 int main()
 {
-    string s;
     cin >> s;
 
-    int s1 = 0, s2 = 0;
+    int s1 = 0;                  // 前三位之和
+    int s2 = 0;                  // 后三位之和
+
     for (int i = 0; i < 3; i++)
         s1 += s[i] - '0';
+
     for (int i = 3; i < 6; i++)
         s2 += s[i] - '0';
 
-    if (s1 == s2)
+    if (s1 == s2)                // 本来就是幸运 ID
     {
         cout << 0 << "\n";
         return 0;
     }
 
-    int diff = abs(s1 - s2);
-    vector<int> gain;
+    int diff = abs(s1 - s2);     // 还差多少
 
-    // 哪边和大，就往「减少差距」的方向改
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)  // 左半边：往小改最多降 d，往大改最多升 9-d
     {
         int d = s[i] - '0';
-        gain.push_back(s1 > s2 ? d : 9 - d);
+
+        if (s1 > s2)
+            gain[cnt++] = d;
+        else
+            gain[cnt++] = 9 - d;
     }
-    for (int i = 3; i < 6; i++)
+
+    for (int i = 3; i < 6; i++)  // 右半边正好反过来
     {
         int d = s[i] - '0';
-        gain.push_back(s1 > s2 ? 9 - d : d);
+
+        if (s1 > s2)
+            gain[cnt++] = 9 - d;
+        else
+            gain[cnt++] = d;
     }
 
-    sort(gain.begin(), gain.end(), greater<int>());
+    sort(gain, gain + cnt, greater<int>());   // 从大到小
 
-    int sum = 0, cnt = 0;
-    for (int g : gain)
+    int sum = 0;                 // 已经补上的量
+    int used = 0;                // 改了几次
+
+    for (int i = 0; i < cnt; i++)
     {
-        if (sum >= diff)
+        if (sum >= diff)         // 已经够了
             break;
-        sum += g;
-        cnt++;
+
+        sum += gain[i];
+        used++;
     }
 
-    cout << cnt << "\n";
+    cout << used << "\n";
+
     return 0;
 }
 ```

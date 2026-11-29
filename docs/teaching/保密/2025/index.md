@@ -42,35 +42,47 @@ search:
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 typedef long long ll;
 
-bool isPrime(ll x)
+/*
+ * 题目：给出 T 个整数，逐个判断是不是素数。
+ * 思路：判断素数只需要试除到 √x：如果 x 有比 √x 大的因子，
+ *       那它一定还配有一个比 √x 小的因子。x 到 10^10，√x 只要试到 10^5。
+ */
+
+bool isPrime(ll x)               // 判断 x 是不是素数
 {
-    if (x < 2)
+    if (x < 2)                   // 0 和 1 都不是素数
         return false;
-    for (ll i = 2; i * i <= x; i++)
+
+    for (ll i = 2; i * i <= x; i++)   // 只试除到 √x，i 用 ll 防止 i*i 溢出
     {
-        if (x % i == 0)
+        if (x % i == 0)          // 找到一个因子，说明不是素数
             return false;
     }
-    return true;
+
+    return true;                 // 没有因子，是素数
 }
 
 int main()
 {
-    int T;
+    int T;                       // 测试数据组数
     cin >> T;
-    while (T--)
+
+    while (T--)                  // 一组一组处理
     {
         ll x;
         cin >> x;
+
         if (isPrime(x))
             cout << "Yes\n";
         else
             cout << "No\n";
     }
+
     return 0;
 }
 ```
@@ -89,26 +101,42 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 100000              // 最多 10 万个加油站
+
 using namespace std;
 
 typedef long long ll;
 
-int n;
-ll a[100005];
+/*
+ * 题目：数轴上有 n 个加油站，求最近的两个之间距离，以及有多少对达到这个距离。
+ * 思路：排序后，最近的一对一定出现在相邻两项之间——
+ *       如果中间还夹着别的点，它离两端只会更近不会更远。
+ *       所以排序后扫一遍求最小相邻差，再扫一遍数有多少个这样的差。
+ */
+
+int n;                           // 加油站数量
+ll a[Maxn + 5];                  // 每个加油站的坐标（可能很大，用 ll）
+
+bool cmp(ll x, ll y)             // 排序用的比较函数：从小到大
+{
+    return x < y;
+}
 
 int main()
 {
     cin >> n;
+
     for (int i = 0; i < n; i++)
         cin >> a[i];
 
-    sort(a, a + n);
+    sort(a, a + n, cmp);         // 排好序，相邻的才可能是最近的
 
-    ll best = a[1] - a[0];
+    ll best = a[1] - a[0];       // 先拿第一对当答案
     for (int i = 1; i < n; i++)
-        best = min(best, a[i] - a[i - 1]);
+        best = min(best, a[i] - a[i - 1]);   // 找最小的相邻差
 
-    ll cnt = 0;
+    ll cnt = 0;                  // 有多少对达到这个最小差
     for (int i = 1; i < n; i++)
     {
         if (a[i] - a[i - 1] == best)
@@ -116,6 +144,7 @@ int main()
     }
 
     cout << best << " " << cnt << "\n";
+
     return 0;
 }
 ```
@@ -134,19 +163,26 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 10                  // 楼层、房间最多各 9 个
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：酒店里每次按一个房间的开关，这个房间所在的整行、整列的灯都会取反
+ *       （交点只变一次），求整个过程中最多同时亮几盏灯。
+ * 思路：直接按题意模拟。每次先翻整行，再翻整列时跳过交点，
+ *       并维护一个「当前亮灯数」，翻一盏灯就加一或减一，不用每次重新数。
+ */
 
-bool on[10][10];
+bool on[Maxn + 5][Maxn + 5];     // on[i][j]：第 i 层第 j 个房间的灯是否亮着
+int n, m, q;                     // 楼层数、每层房间数、操作次数
+int lit = 0;                     // 当前亮着的灯的数量
 
-int n, m, q;
-
-// 把一盏灯取反，同时维护「当前亮灯总数」
-int lit = 0;
-void flip(int i, int j)
+void flip(int i, int j)          // 把一盏灯取反，同时更新亮灯总数
 {
     on[i][j] = !on[i][j];
+
     if (on[i][j])
         lit++;
     else
@@ -157,29 +193,31 @@ int main()
 {
     cin >> n >> m >> q;
 
-    int ans = 0;
+    int ans = 0;                 // 历史最多亮灯数
+
     for (int t = 0; t < q; t++)
     {
         int x;
         cin >> x;
-        int r = x / 100;
-        int c = x % 10;
 
-        // 第 r 行全部取反
-        for (int j = 1; j <= m; j++)
+        int r = x / 100;         // 门牌号第一位是楼层
+        int c = x % 10;          // 门牌号最后一位是房间位置
+
+        for (int j = 1; j <= m; j++)   // 整行取反
             flip(r, j);
-        // 第 c 列取反，但交点 (r, c) 上面已经翻过一次，跳过它，保证只翻一次
-        for (int i = 1; i <= n; i++)
+
+        for (int i = 1; i <= n; i++)   // 整列取反，交点跳过
         {
             if (i != r)
                 flip(i, c);
         }
 
-        if (lit > ans)
+        if (lit > ans)           // 更新历史最大值
             ans = lit;
     }
 
     cout << ans << "\n";
+
     return 0;
 }
 ```
@@ -198,21 +236,27 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：给出若干条「溶解关系」u -> v（有向、可传递），
+ *       每次查询 k 种药剂，问它们是否两两相溶（至少一个方向能溶）。
+ * 思路：用 vector 邻接表建图，对查询里的每个药剂各做一次 DFS，
+ *       记下它能到达哪些点；再两两检查，只要有一对两个方向都不通就不行。
+ */
 
 int main()
 {
-    int T;
+    int T;                       // 测试数据组数
     cin >> T;
+
     while (T--)
     {
         int n, m;
         cin >> n >> m;
 
-        // 用 vector 建邻接表：u 能溶于哪些药剂
-        vector<vector<int>> adj(n + 1);
+        vector<vector<int>> adj(n + 1);   // 邻接表：adj[u] 存 u 能直接溶进哪些药剂
         for (int i = 0; i < m; i++)
         {
             int u, v;
@@ -220,27 +264,31 @@ int main()
             adj[u].push_back(v);
         }
 
-        int k;
+        int k;                   // 本次查询涉及的药剂种数
         cin >> k;
+
         vector<int> q(k);
         for (int i = 0; i < k; i++)
             cin >> q[i];
 
-        // 对查询里的每个药剂做一次 DFS，记下它能到达哪些点
+        // can[t][v] = 1：查询里的第 t 个药剂能到达 v
         vector<vector<char>> can(k, vector<char>(n + 1, 0));
+
         for (int t = 0; t < k; t++)
         {
             int s = q[t];
-            stack<int> st;
+            stack<int> st;       // 用 STL 栈做迭代 DFS
             st.push(s);
             can[t][s] = 1;
+
             while (!st.empty())
             {
                 int u = st.top();
                 st.pop();
-                for (int v : adj[u])
+
+                for (auto v : adj[u])
                 {
-                    if (!can[t][v])
+                    if (!can[t][v])      // 没到过才压栈，避免重复
                     {
                         can[t][v] = 1;
                         st.push(v);
@@ -249,19 +297,22 @@ int main()
             }
         }
 
-        // 两两检查：至少一个方向可达
         bool ok = true;
         for (int i = 0; i < k; i++)
         {
             for (int j = i + 1; j < k; j++)
             {
-                if (!can[i][q[j]] && !can[j][q[i]])
+                if (!can[i][q[j]] && !can[j][q[i]])   // 两个方向都不通
                     ok = false;
             }
         }
 
-        cout << (ok ? "YES" : "NO") << "\n";
+        if (ok)
+            cout << "YES\n";
+        else
+            cout << "NO\n";
     }
+
     return 0;
 }
 ```
@@ -283,14 +334,22 @@ $N, M \le 500$，点数 $2.5 \times 10^5$，每个点只看 4 个邻居，复杂
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 500                 // 迷宫最大 500 × 500
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：给定一个 n × m 的迷宫（按行交替给出两种墙），
+ *       从第一行任意格子出发，求走到最后一行的最少步数；走不到输出 No Way。
+ * 思路：第一行所有格子都当作起点、距离设为 0，一起入队做 BFS，
+ *       因为每条边代价都是 1，第一次走到某个格子的距离就是最短路。
+ */
 
-int n, m;
-int wallRight[505][505];   // 同一行里 j 与 j+1 之间的墙
-int wallDown[505][505];    // 第 i 行与第 i+1 行之间的墙
-int dist_[505][505];
+int n, m;                        // 行数、列数
+int wallRight[Maxn + 5][Maxn + 5];   // wallRight[i][j]：第 i 行 j 与 j+1 之间有没有墙
+int wallDown[Maxn + 5][Maxn + 5];    // wallDown[i][j]：第 i 行与第 i+1 行 j 列之间有没有墙
+int dist_[Maxn + 5][Maxn + 5];       // dist_[i][j]：走到 (i,j) 的最少步数，-1 表示走不到
 
 int main()
 {
@@ -298,9 +357,10 @@ int main()
 
     for (int i = 1; i <= n; i++)
     {
-        for (int j = 1; j <= m - 1; j++)
+        for (int j = 1; j <= m - 1; j++)     // 这一行内相邻列之间的墙
             cin >> wallRight[i][j];
-        if (i < n)
+
+        if (i < n)                            // 不是最后一行，还要读与下一行之间的墙
         {
             for (int j = 1; j <= m; j++)
                 cin >> wallDown[i][j];
@@ -308,12 +368,13 @@ int main()
     }
 
     for (int i = 1; i <= n; i++)
+    {
         for (int j = 1; j <= m; j++)
-            dist_[i][j] = -1;
+            dist_[i][j] = -1;                 // 先全部当作走不到
+    }
 
-    // 第一行任意格子都可以当起点，全部入队
-    queue<pair<int, int>> q;
-    for (int j = 1; j <= m; j++)
+    queue<pair<int, int>> q;                  // BFS 队列，存坐标
+    for (int j = 1; j <= m; j++)              // 第一行每个格子都是起点
     {
         dist_[1][j] = 0;
         q.push({1, j});
@@ -325,37 +386,38 @@ int main()
         int y = q.front().second;
         q.pop();
 
-        // 向左
-        if (y - 1 >= 1 && wallRight[x][y - 1] == 0 && dist_[x][y - 1] == -1)
+        if (y - 1 >= 1 && wallRight[x][y - 1] == 0 && dist_[x][y - 1] == -1)   // 向左走
         {
             dist_[x][y - 1] = dist_[x][y] + 1;
             q.push({x, y - 1});
         }
-        // 向右
-        if (y + 1 <= m && wallRight[x][y] == 0 && dist_[x][y + 1] == -1)
+
+        if (y + 1 <= m && wallRight[x][y] == 0 && dist_[x][y + 1] == -1)       // 向右走
         {
             dist_[x][y + 1] = dist_[x][y] + 1;
             q.push({x, y + 1});
         }
-        // 向上
-        if (x - 1 >= 1 && wallDown[x - 1][y] == 0 && dist_[x - 1][y] == -1)
+
+        if (x - 1 >= 1 && wallDown[x - 1][y] == 0 && dist_[x - 1][y] == -1)    // 向上走
         {
             dist_[x - 1][y] = dist_[x][y] + 1;
             q.push({x - 1, y});
         }
-        // 向下
-        if (x + 1 <= n && wallDown[x][y] == 0 && dist_[x + 1][y] == -1)
+
+        if (x + 1 <= n && wallDown[x][y] == 0 && dist_[x + 1][y] == -1)        // 向下走
         {
             dist_[x + 1][y] = dist_[x][y] + 1;
             q.push({x + 1, y});
         }
     }
 
-    int ans = -1;
+    int ans = -1;                              // 最后一行的最小距离
+
     for (int j = 1; j <= m; j++)
     {
-        if (dist_[n][j] == -1)
+        if (dist_[n][j] == -1)                 // 这个格子走不到，跳过
             continue;
+
         if (ans == -1 || dist_[n][j] < ans)
             ans = dist_[n][j];
     }
@@ -364,6 +426,7 @@ int main()
         cout << "No Way\n";
     else
         cout << ans << "\n";
+
     return 0;
 }
 ```
@@ -384,34 +447,43 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 100000              // 最多 10 万个数
+
 using namespace std;
 
 typedef long long ll;
 
-int n;
-ll a[100005];
-int ans[100005];
+/*
+ * 题目：对每个 a[i]，求它右边第一个不小于它的元素的下标；没有输出 -1。
+ * 思路：从右往左扫，用单调栈维护「候选下标」，栈里对应的 a 值从栈底到栈顶单调不增。
+ *       处理 i 时，把栈顶比 a[i] 小的都弹掉（它们不可能再是答案），栈顶就是答案。
+ */
+
+int n;                           // 数列长度
+ll a[Maxn + 5];                  // 原数列
+int ans[Maxn + 5];               // ans[i]：i 右边第一个不小于 a[i] 的下标
 
 int main()
 {
     cin >> n;
+
     for (int i = 1; i <= n; i++)
         cin >> a[i];
 
-    // 单调栈：栈里存下标，对应的 a 值从栈底到栈顶单调不增
-    stack<int> st;
-    for (int i = n; i >= 1; i--)
+    stack<int> st;               // 单调栈：存下标
+
+    for (int i = n; i >= 1; i--) // 从右往左处理
     {
-        // 右边比 a[i] 小的都不可能是答案
-        while (!st.empty() && a[st.top()] < a[i])
+        while (!st.empty() && a[st.top()] < a[i])   // 比 a[i] 小的都不可能当答案
             st.pop();
 
-        if (st.empty())
+        if (st.empty())          // 右边没有不小于它的元素
             ans[i] = -1;
         else
-            ans[i] = st.top();
+            ans[i] = st.top();   // 栈顶就是最近的那个
 
-        st.push(i);
+        st.push(i);              // 自己也进栈，给左边的元素当候选
     }
 
     for (int i = 1; i <= n; i++)
@@ -421,6 +493,7 @@ int main()
         cout << ans[i];
     }
     cout << "\n";
+
     return 0;
 }
 ```
@@ -444,47 +517,65 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 200000              // 最多 20 万个数
+
 using namespace std;
 
 typedef long long ll;
 
-// 写法一：排序 + 二分
-int n;
-ll L, R;
-ll a[200005];
+/*
+ * 题目：选一个子序列，使「最大值 - 最小值」落在 [L, R] 内，求最长长度。
+ * 思路（写法一：排序 + 二分）：子序列只关心最大最小，所以可以排序。
+ *       排序后最优解一定是一段连续区间；枚举左端点 i，
+ *       二分找最右的 j 使 a[j] - a[i] <= R，再看差值是否 >= L。
+ */
+
+int n;                           // 数列长度
+ll L, R;                         // 差值允许的范围
+ll a[Maxn + 5];                  // 原数列
+
+bool cmp(ll x, ll y)             // 排序用的比较函数
+{
+    return x < y;
+}
 
 int main()
 {
     cin >> n >> L >> R;
+
     for (int i = 0; i < n; i++)
         cin >> a[i];
 
-    sort(a, a + n);
+    sort(a, a + n, cmp);         // 排好序，连续段才好处理
 
-    int ans = 0;
+    int ans = 0;                 // 最长长度
+
     for (int i = 0; i < n; i++)
     {
-        // 找最右边满足 a[j] - a[i] <= R 的位置
-        int lo = i, hi = n - 1, j = -1;
-        while (lo <= hi)
+        int l = i, r = n - 1, j = -1;     // 二分找最右的合法右端点
+
+        while (l <= r)
         {
-            int mid = (lo + hi) / 2;
-            if (a[mid] - a[i] <= R)
+            int mid = (l + r) / 2;
+
+            if (a[mid] - a[i] <= R)       // 差值没超过上界，还能再往右试
             {
                 j = mid;
-                lo = mid + 1;
+                l = mid + 1;
             }
-            else
+            else                          // 差值太大，往左收
             {
-                hi = mid - 1;
+                r = mid - 1;
             }
         }
 
-        if (j >= i && a[j] - a[i] >= L)
+        if (j >= i && a[j] - a[i] >= L)   // 下界也满足，才是一个合法子序列
             ans = max(ans, j - i + 1);
     }
 
     cout << ans << "\n";
+
     return 0;
 }
 ```
@@ -493,39 +584,57 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 200000              // 最多 20 万个数
+
 using namespace std;
 
 typedef long long ll;
 
-// 写法二：排序 + 双指针（右端点只往右走，不用二分）
-int n;
-ll L, R;
-ll a[200005];
+/*
+ * 题目：同上，求「最大值 - 最小值」落在 [L, R] 内的最长子序列。
+ * 思路（写法二：排序 + 双指针）：枚举左端点 i，
+ *       右端点 j 只往右走不回头，所以用 while 一直扩到差超过 R 为止，整体 O(n)。
+ */
+
+int n;                           // 数列长度
+ll L, R;                         // 差值允许的范围
+ll a[Maxn + 5];                  // 原数列
+
+bool cmp(ll x, ll y)             // 排序用的比较函数
+{
+    return x < y;
+}
 
 int main()
 {
     cin >> n >> L >> R;
+
     for (int i = 0; i < n; i++)
         cin >> a[i];
 
-    sort(a, a + n);
+    sort(a, a + n, cmp);
 
-    int ans = 0;
-    int j = 0;
-    for (int i = 0; i < n; i++)
+    int ans = 0;                 // 最长长度
+    int i = 0;                   // 左端点
+    int j = 0;                   // 右端点（只往右走）
+
+    while (i < n)                // 左端点逐个尝试
     {
-        // 右端点尽量右移，但不能超过 a[i] + R
-        if (j < i)
+        if (j < i)               // 右端点不能跑到左端点左边
             j = i;
-        while (j + 1 < n && a[j + 1] - a[i] <= R)
+
+        while (j + 1 < n && a[j + 1] - a[i] <= R)   // 只要没超上界就继续扩
             j++;
 
-        // 此时 [i, j] 是左端点为 i 时最长的合法区间
-        if (a[j] - a[i] >= L)
+        if (a[j] - a[i] >= L)    // 下界也满足
             ans = max(ans, j - i + 1);
+
+        i++;                     // 左端点右移一位
     }
 
     cout << ans << "\n";
+
     return 0;
 }
 ```
@@ -549,19 +658,31 @@ $$\text{ans} = \sum_{v \in \text{叶子}} A_v + \left(|\text{叶子}| \bmod 2 = 
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 200000              // 最多 20 万个点
+#define INF 0x3f3f3f3f3f3f3f3f    // 很大的数，用来找最小值
+
 using namespace std;
 
 typedef long long ll;
 
-int n, m;
-ll a[200005];
-int deg[200005];
+/*
+ * 题目：给一棵树，每次可以把一个点染黑（代价 2*A[i]），
+ *       或者把一条路径整段染黑（代价 A[i] + A[j]），求全部染黑的最小总代价。
+ * 思路（结论题）：每个叶子必须当一次端点（路径走不过叶子），所以先付掉所有叶子的权值；
+ *       叶子两两配对就能覆盖整棵树。如果叶子数是奇数，还要多付一个端点的钱，
+ *       挑全局最小的 A 最划算。
+ */
+
+int n, m;                        // 点数、边数（m = n - 1）
+ll a[Maxn + 5];                  // 每个点的权值
+int deg[Maxn + 5];               // 每个点的度数
 
 int main()
 {
     cin >> n >> m;
 
-    ll mn = (1LL << 62);
+    ll mn = INF;                 // 全局最小的权值
     for (int i = 1; i <= n; i++)
     {
         cin >> a[i];
@@ -573,27 +694,28 @@ int main()
     {
         int u, v;
         cin >> u >> v;
-        deg[u]++;
+
+        deg[u]++;                // 统计度数，用来判断谁是叶子
         deg[v]++;
     }
 
-    // 叶子（度 <= 1，N = 1 时也算）必须当端点
-    ll sum = 0;
-    int leafCnt = 0;
+    ll sum = 0;                  // 叶子的权值和
+    int leafCnt = 0;             // 叶子个数
+
     for (int i = 1; i <= n; i++)
     {
-        if (deg[i] <= 1)
+        if (deg[i] <= 1)         // 度数为 1 是叶子；n = 1 时度数为 0 也算
         {
             sum += a[i];
             leafCnt++;
         }
     }
 
-    // 叶子数是奇数时，还要多付一个端点的代价，挑最小的 A
-    if (leafCnt % 2 == 1)
+    if (leafCnt % 2 == 1)        // 叶子是奇数个，配不成对，要多付一个端点
         sum += mn;
 
     cout << sum << "\n";
+
     return 0;
 }
 ```

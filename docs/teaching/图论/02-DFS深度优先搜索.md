@@ -19,45 +19,48 @@
 
 using namespace std;
 
-// g 是邻接表（全局变量，任何函数都能直接用，不用当参数传来传去）
-vector<vector<int>> g;
-// vis[u] 为 1 表示「点 u 已经走过了」，为 0 表示还没走过
-vector<int> vis;
+/*
+ * 题目：从起点 s 出发做 DFS，输出所有能走到的点。
+ * 思路：DFS 就是「一条路走到黑」——从当前点随便挑一个没走过的邻居继续往下走，
+ *       走不动了再退回上一步换个方向。递归写最自然，vis 数组负责记住谁走过。
+ */
 
-int n, m, s;                  // n = 点数，m = 边数，s = 起点
+vector<vector<int>> g;           // 邻接表（全局，函数里直接用，不用当参数传）
+vector<int> vis;                 // vis[u] = 1 表示点 u 已经走过
 
-// 深度优先搜索：从点 u 出发，沿着一条路一直走到底，走不动了再回头
-void dfs(int u)
+int n, m, s;                     // n 个点、m 条边、起点 s
+
+void dfs(int u)                  // 从 u 出发往深处搜
 {
-    vis[u] = 1;               // 进入 u 的第一件事：标记「我来过了」
+    vis[u] = 1;                  // 进来第一件事：标记「我来过了」
 
-    for (auto v : g[u])        // 枚举 u 的所有邻居
+    for (auto v : g[u])          // 枚举 u 的所有邻居
     {
-        if (!vis[v])          // 邻居没走过，才继续往下走
-            dfs(v);           // 递归：从 v 继续往深处走
+        if (!vis[v])             // 没走过的邻居才继续往下走
+            dfs(v);              // 递归：从 v 再往深处走
     }
-    // 走到这里说明 u 的所有邻居都处理完了，函数返回，回到上一层
+    // 走到这里说明 u 的邻居都处理完了，函数返回，自然回到上一层
 }
 
 int main()
 {
     cin >> n >> m >> s;
 
-    g.assign(n + 1, vector<int>());   // 给 1 ~ n 每个点开一条空的邻接表，下标 0 空着不用
-    vis.assign(n + 1, 0);             // 所有点一开始都没走过
+    g.assign(n + 1, vector<int>());   // 给 1 ~ n 每个点开一条空邻接表
+    vis.assign(n + 1, 0);             // 一开始谁都没走过
 
     for (int i = 0; i < m; i++)
     {
         int u, v;
         cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);    // 无向图要加两个方向
+
+        g[u].push_back(v);       // 无向图，两个方向都要加
+        g[v].push_back(u);
     }
 
-    dfs(s);                   // 从起点开始搜
+    dfs(s);                      // 从起点开始搜
 
-    // 输出所有能走到的点（vis 为 1 的点）
-    for (int i = 1; i <= n; i++)
+    for (int i = 1; i <= n; i++) // 输出所有能走到的点
     {
         if (vis[i])
             cout << i << " ";

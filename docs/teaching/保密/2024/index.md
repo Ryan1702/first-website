@@ -42,35 +42,48 @@ search:
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 typedef long long ll;
 
-// 快速幂：返回 a^b % 10000
-ll fastPow(ll a, ll b)
+/*
+ * 题目：求 A^B 的最后四位，不足四位在前面补 0。
+ * 思路：快速幂。B 可能很大，直接乘会超时；把指数按二进制拆开，
+ *       每次把底数平方、指数右移一位，只在当前二进制位为 1 时乘进答案。
+ *       每一步都对 10000 取模，保证数字不会太大。
+ */
+
+ll fastPow(ll a, ll b)           // 返回 a^b % 10000
 {
-    ll res = 1;
-    a %= 10000;
-    while (b > 0)
+    ll res = 1;                  // 结果从 1 开始乘
+    a %= 10000;                  // 底数先取模，后面越乘越小
+
+    while (b > 0)                // 把指数一位一位处理完
     {
-        if (b & 1)
+        if (b & 1)               // 当前最低位是 1，就把这一份乘进答案
             res = res * a % 10000;
-        a = a * a % 10000;
-        b >>= 1;
+
+        a = a * a % 10000;       // 底数平方，对应指数的下一位
+        b >>= 1;                 // 指数右移一位
     }
+
     return res;
 }
 
 int main()
 {
-    int T;
+    int T;                       // 数据组数
     cin >> T;
+
     while (T--)
     {
         ll A, B;
         cin >> A >> B;
-        printf("%04lld\n", fastPow(A, B));
+
+        printf("%04lld\n", fastPow(A, B));   // %04lld：不足四位补 0
     }
+
     return 0;
 }
 ```
@@ -85,30 +98,45 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 100000              // 最多 10 万个数
+
 using namespace std;
 
 typedef long long ll;
 
-int n;
-ll a[100005];
+/*
+ * 题目：求最大连续子段和（子段不能为空）。
+ * 思路：在线 DP。cur 表示「以当前元素结尾的最大子段和」：
+ *       如果前面的 cur 是负数，接上只会更小，不如从当前元素重新开始；
+ *       否则就继续接上。答案是所有 cur 里的最大值。
+ */
+
+int n;                           // 元素个数
+ll a[Maxn + 5];                  // 原数组
 
 int main()
 {
     cin >> n;
+
     for (int i = 0; i < n; i++)
         cin >> a[i];
 
-    ll cur = a[0], ans = a[0];
+    ll cur = a[0];               // 以当前元素结尾的最大子段和
+    ll ans = a[0];               // 历史最大值（用第一个元素初始化，全负数也对）
+
     for (int i = 1; i < n; i++)
     {
-        if (cur < 0)
+        if (cur < 0)             // 前面那段是负的，丢掉它，从自己重新开始
             cur = a[i];
-        else
+        else                     // 前面那段是正的，接上更划算
             cur += a[i];
-        ans = max(ans, cur);
+
+        ans = max(ans, cur);     // 更新历史最大值
     }
 
     cout << ans << "\n";
+
     return 0;
 }
 ```
@@ -123,57 +151,71 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 100000              // 地址是五位非负整数，最多 10 万个
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：把单链表 L1→L2→…→Ln 重排成 Ln→L1→Ln-1→L2→…，不能改数据只能改指针。
+ * 思路：输入里的结点不一定都在链上，先顺着 next 把真正的链表挑出来存进数组；
+ *       再用双指针从两端交替取：先取尾、再取头、再取倒数第二……
+ */
 
-int data_[100000];
-int nxt[100000];
+int data_[Maxn + 5];             // data_[addr]：地址 addr 上存的数据
+int nxt[Maxn + 5];               // nxt[addr]：地址 addr 的下一个地址
+int chain[Maxn + 5];             // 真正的链表结点（按顺序存地址）
+int order[Maxn + 5];             // 重排后的顺序
 
 int main()
 {
-    int head, n;
+    int head, n;                 // 链表头地址、给出的结点个数
     cin >> head >> n;
 
     for (int i = 0; i < n; i++)
     {
         int addr, d, nx;
         cin >> addr >> d >> nx;
-        data_[addr] = d;
-        nxt[addr] = nx;
+
+        data_[addr] = d;         // 记下数据
+        nxt[addr] = nx;          // 记下下一个地址
     }
 
-    // 顺着 next 走一遍，把真正的链表存进数组
-    vector<int> chain;
+    int len = 0;                 // 真正的链表有多长
     int p = head;
-    while (p != -1)
+
+    while (p != -1)              // 从头顺着 next 走，把真正在链上的结点挑出来
     {
-        chain.push_back(p);
+        chain[len++] = p;
         p = nxt[p];
     }
 
-    // 双指针：先取尾，再取头，交替进行
-    vector<int> order;
-    int l = 0, r = (int)chain.size() - 1;
-    bool takeTail = true;
+    int l = 0;                   // 左侧指针
+    int r = len - 1;             // 右侧指针
+    int k = 0;                   // order 里放了多少个
+    bool takeTail = true;        // 先取尾，再取头，交替进行
+
     while (l <= r)
     {
         if (takeTail)
-            order.push_back(chain[r--]);
+            order[k++] = chain[r--];     // 取当前最右边的
         else
-            order.push_back(chain[l++]);
-        takeTail = !takeTail;
+            order[k++] = chain[l++];     // 取当前最左边的
+
+        takeTail = !takeTail;            // 下次换另一边
     }
 
-    for (int i = 0; i < (int)order.size(); i++)
+    for (int i = 0; i < k; i++)
     {
         int addr = order[i];
-        int nx = (i + 1 < (int)order.size() ? order[i + 1] : -1);
+        int nx = (i + 1 < k ? order[i + 1] : -1);   // 最后一个的 next 是 -1
+
         if (nx == -1)
             printf("%05d %d -1\n", addr, data_[addr]);
         else
             printf("%05d %d %05d\n", addr, data_[addr], nx);
     }
+
     return 0;
 }
 ```
@@ -188,14 +230,20 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：1000 瓶药水里有 1 瓶毒药，兔子喝到毒药一天后死亡，问最少几只兔子、
+ *       几轮（天）能确定毒药是哪瓶。
+ * 思路：把药水按二进制编号，第 i 只兔子喝「第 i 位是 1」的那些药水。
+ *       2^10 = 1024 ≥ 1000，所以 10 只兔子就够；所有兔子同时喝，1 天出结果。
+ */
 
 int main()
 {
-    // 1000 <= 2^10，所以 10 只兔子（二进制每一位一只），一次并行测试 1 天就能确定
-    cout << "10 1\n";
+    cout << "10 1\n";            // 10 只兔子、1 天
+
     return 0;
 }
 ```
@@ -212,47 +260,59 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 1000                // 海域最大 1000 × 1000
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：一个格子上下左右都属于陆地时才算「内陆」，至少有一面靠海就会被淹。
+ *       问有多少座岛会被完全淹没。
+ * 思路：BFS 找出每一座岛（连通块），并在搜索过程中检查岛内有没有「四面都是陆地」的格子：
+ *       有 -> 这座岛还剩陆地，不减；没有 -> 整座岛被淹，答案 +1。
+ */
 
-int n;
-char g[1005][1005];
-bool vis[1005][1005];
+int n;                           // 海域边长
+char g[Maxn + 5][Maxn + 5];      // 地图：'#' 陆地，'.' 海洋
+bool vis[Maxn + 5][Maxn + 5];    // 是否访问过
 
-int dx[4] = {1, -1, 0, 0};
+int dx[4] = {1, -1, 0, 0};       // 四个方向
 int dy[4] = {0, 0, 1, -1};
 
-bool hasSurvivor(int si, int sj)
+bool hasSurvivor(int si, int sj) // 从 (si,sj) 出发搜完整座岛，判断是否还有陆地
 {
-    queue<pair<int, int>> q;
+    queue<pair<int, int>> q;     // BFS 队列
     q.push({si, sj});
     vis[si][sj] = true;
 
-    bool survive = false;
+    bool survive = false;        // 这座岛是否还剩陆地
+
     while (!q.empty())
     {
         int x = q.front().first;
         int y = q.front().second;
         q.pop();
 
-        // 四个方向全是陆地 -> 这块不会被淹
-        bool allLand = true;
-        for (int k = 0; k < 4; k++)
-        {
-            int nx = x + dx[k], ny = y + dy[k];
-            if (nx < 1 || nx > n || ny < 1 || ny > n || g[nx][ny] == '.')
-            {
-                allLand = false;
-                break;
-            }
-        }
-        if (allLand)
-            survive = true;
+        bool allLand = true;     // 假设这个格子四面都是陆地
 
         for (int k = 0; k < 4; k++)
         {
             int nx = x + dx[k], ny = y + dy[k];
+
+            if (nx < 1 || nx > n || ny < 1 || ny > n || g[nx][ny] == '.')
+            {
+                allLand = false; // 有一面靠海，这个格子会被淹
+                break;
+            }
+        }
+
+        if (allLand)             // 四面都是陆地，这块保留下来
+            survive = true;
+
+        for (int k = 0; k < 4; k++)   // 把四邻的陆地都加入队列
+        {
+            int nx = x + dx[k], ny = y + dy[k];
+
             if (nx < 1 || nx > n || ny < 1 || ny > n)
                 continue;
             if (g[nx][ny] == '#' && !vis[nx][ny])
@@ -262,23 +322,31 @@ bool hasSurvivor(int si, int sj)
             }
         }
     }
+
     return survive;
 }
 
 int main()
 {
     cin >> n;
+
     for (int i = 1; i <= n; i++)
         for (int j = 1; j <= n; j++)
             cin >> g[i][j];
 
-    int dead = 0;
+    int dead = 0;                // 被完全淹没的岛的数量
+
     for (int i = 1; i <= n; i++)
+    {
         for (int j = 1; j <= n; j++)
+        {
             if (g[i][j] == '#' && !vis[i][j] && !hasSurvivor(i, j))
-                dead++;
+                dead++;          // 这块陆地所在的岛会被淹
+        }
+    }
 
     cout << dead << "\n";
+
     return 0;
 }
 ```
@@ -287,46 +355,59 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 1000                // 海域最大 1000 × 1000
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：一个格子上下左右都属于陆地时才算「内陆」，至少有一面靠海就会被淹。
+ *       问有多少座岛会被完全淹没。
+ * 思路：DFS 找出每一座岛（连通块），并在搜索过程中检查岛内有没有「四面都是陆地」的格子：
+ *       有 -> 这座岛还剩陆地，不减；没有 -> 整座岛被淹，答案 +1。
+ */
 
-int n;
-char g[1005][1005];
-bool vis[1005][1005];
+int n;                           // 海域边长
+char g[Maxn + 5][Maxn + 5];      // 地图：'#' 陆地，'.' 海洋
+bool vis[Maxn + 5][Maxn + 5];    // 是否访问过
 
-int dx[4] = {1, -1, 0, 0};
+int dx[4] = {1, -1, 0, 0};       // 四个方向
 int dy[4] = {0, 0, 1, -1};
 
-bool hasSurvivor(int si, int sj)
+bool hasSurvivor(int si, int sj) // 从 (si,sj) 出发搜完整座岛，判断是否还有陆地
 {
-    stack<pair<int, int>> st;
+    stack<pair<int, int>> st;    // DFS 用的栈
     st.push({si, sj});
     vis[si][sj] = true;
 
-    bool survive = false;
+    bool survive = false;        // 这座岛是否还剩陆地
+
     while (!st.empty())
     {
         int x = st.top().first;
         int y = st.top().second;
         st.pop();
 
-        bool allLand = true;
-        for (int k = 0; k < 4; k++)
-        {
-            int nx = x + dx[k], ny = y + dy[k];
-            if (nx < 1 || nx > n || ny < 1 || ny > n || g[nx][ny] == '.')
-            {
-                allLand = false;
-                break;
-            }
-        }
-        if (allLand)
-            survive = true;
+        bool allLand = true;     // 假设这个格子四面都是陆地
 
         for (int k = 0; k < 4; k++)
         {
             int nx = x + dx[k], ny = y + dy[k];
+
+            if (nx < 1 || nx > n || ny < 1 || ny > n || g[nx][ny] == '.')
+            {
+                allLand = false; // 有一面靠海，这个格子会被淹
+                break;
+            }
+        }
+
+        if (allLand)             // 四面都是陆地，这块保留下来
+            survive = true;
+
+        for (int k = 0; k < 4; k++)   // 把四邻的陆地都加入队列
+        {
+            int nx = x + dx[k], ny = y + dy[k];
+
             if (nx < 1 || nx > n || ny < 1 || ny > n)
                 continue;
             if (g[nx][ny] == '#' && !vis[nx][ny])
@@ -336,23 +417,31 @@ bool hasSurvivor(int si, int sj)
             }
         }
     }
+
     return survive;
 }
 
 int main()
 {
     cin >> n;
+
     for (int i = 1; i <= n; i++)
         for (int j = 1; j <= n; j++)
             cin >> g[i][j];
 
-    int dead = 0;
+    int dead = 0;                // 被完全淹没的岛的数量
+
     for (int i = 1; i <= n; i++)
+    {
         for (int j = 1; j <= n; j++)
+        {
             if (g[i][j] == '#' && !vis[i][j] && !hasSurvivor(i, j))
-                dead++;
+                dead++;          // 这块陆地所在的岛会被淹
+        }
+    }
 
     cout << dead << "\n";
+
     return 0;
 }
 ```
@@ -369,44 +458,55 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 500                 // 地图最大 500 × 500
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：水从第一行（湖泊）流向最后一行（沙漠），只能流向严格更低的格子。
+ *       问最后一行是否每个城市都能拿到水；能的话求最少建几个蓄水厂，不能就输出无法供水的城市数。
+ * 思路：先从第一行每个城市各做一次 DFS，看能覆盖最后一行的哪一段；
+ *       如果最后一行的某个城市谁也到不了，就输出 0 和它；否则把每段区间用贪心覆盖整行。
+ */
 
-int n, m;
-int h[505][505];
-int mark[505][505];
-int stamp = 0;
+int n, m;                        // 行数、列数
+int h[Maxn + 5][Maxn + 5];       // 每个城市的海拔
+int mark[Maxn + 5][Maxn + 5];    // 时间戳：记录这一轮 DFS 走过哪些格子
+int stamp = 0;                   // 当前是第几轮 DFS
 
-int dx[4] = {1, -1, 0, 0};
+int dx[4] = {1, -1, 0, 0};       // 四个方向
 int dy[4] = {0, 0, 1, -1};
 
-int intervalL[505], intervalR[505];
-bool bottomReach[505];
+int intervalL[Maxn + 5];         // 第 i 个蓄水厂能覆盖的最后一行的左端点
+int intervalR[Maxn + 5];         // 右端点
+bool bottomReach[Maxn + 5];      // 最后一行的第 j 个城市能不能拿到水
 
 int main()
 {
     cin >> n >> m;
+
     for (int i = 1; i <= n; i++)
         for (int j = 1; j <= m; j++)
             cin >> h[i][j];
 
-    // 从第一行每个城市出发，往严格更低的城市走
-    for (int start = 1; start <= m; start++)
+    for (int start = 1; start <= m; start++)   // 第一行每座城市都试一次
     {
-        stamp++;
+        stamp++;                 // 换一个新时间戳，相当于清空标记
         stack<pair<int, int>> st;
         st.push({1, start});
         mark[1][start] = stamp;
 
-        int l = m + 1, r = 0;
+        int l = m + 1;           // 覆盖到的最左列
+        int r = 0;               // 覆盖到的最右列
+
         while (!st.empty())
         {
             int x = st.top().first;
             int y = st.top().second;
             st.pop();
 
-            if (x == n)
+            if (x == n)          // 走到最后一行了，更新覆盖范围
             {
                 bottomReach[y] = true;
                 l = min(l, y);
@@ -416,11 +516,12 @@ int main()
             for (int k = 0; k < 4; k++)
             {
                 int nx = x + dx[k], ny = y + dy[k];
+
                 if (nx < 1 || nx > n || ny < 1 || ny > m)
                     continue;
-                if (mark[nx][ny] == stamp)
+                if (mark[nx][ny] == stamp)     // 这一轮已经走过
                     continue;
-                if (h[nx][ny] < h[x][y])
+                if (h[nx][ny] < h[x][y])       // 只能往更低的地方流
                 {
                     mark[nx][ny] = stamp;
                     st.push({nx, ny});
@@ -432,42 +533,41 @@ int main()
         intervalR[start] = r;
     }
 
-    // 有城市到不了水
-    int missing = 0;
+    int missing = 0;             // 最后一列拿不到水的城市数
+
     for (int j = 1; j <= m; j++)
+    {
         if (!bottomReach[j])
             missing++;
+    }
 
-    if (missing > 0)
+    if (missing > 0)             // 有城市永远拿不到水
     {
         cout << 0 << "\n" << missing << "\n";
         return 0;
     }
 
-    // 区间覆盖：最少用几个蓄水厂
-    vector<pair<int, int>> segs;
-    for (int j = 1; j <= m; j++)
-        if (intervalL[j] <= intervalR[j])
-            segs.push_back({intervalL[j], intervalR[j]});
+    // 区间覆盖：把所有区间按左端点排序，贪心选右端点最远的
+    int bestR = 0;
+    int used = 0;                // 用了几个蓄水厂
+    int need = 1;                // 当前需要覆盖到的列
 
-    sort(segs.begin(), segs.end());
-
-    int used = 0, need = 1, idx = 0;
     while (need <= m)
     {
-        int bestR = -1;
-        while (idx < (int)segs.size() && segs[idx].first <= need)
+        bestR = 0;
+
+        for (int i = 1; i <= m; i++)
         {
-            bestR = max(bestR, segs[idx].second);
-            idx++;
+            if (intervalL[i] <= need && intervalR[i] > bestR)
+                bestR = intervalR[i];
         }
-        if (bestR < need)
-            break;
+
         need = bestR + 1;
         used++;
     }
 
     cout << 1 << "\n" << used << "\n";
+
     return 0;
 }
 ```
@@ -482,30 +582,41 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
 typedef long long ll;
 
+/*
+ * 题目：N 轮比大小，Alice 比 Bob 大才算 Alice 赢，否则（含相等）Bob 赢。
+ *       最后输出赢的人和他赢的轮数；两人胜场相同时算 Bob 赢。
+ * 思路：直接逐轮统计两个人各赢多少，最后比一下即可。
+ */
+
 int main()
 {
-    int n;
+    int n;                       // 轮数
     cin >> n;
 
-    ll alice = 0, bob = 0;
+    ll alice = 0;                // Alice 赢的轮数
+    ll bob = 0;                  // Bob 赢的轮数
+
     for (int i = 0; i < n; i++)
     {
         ll a, b;
         cin >> a >> b;
-        if (a > b)
+
+        if (a > b)               // 只有严格大于才算 Alice 赢
             alice++;
-        else
+        else                     // 相等或更小都算 Bob 赢
             bob++;
     }
 
-    if (alice > bob)
+    if (alice > bob)             // Alice 严格更多才赢
         cout << "Alice " << alice << "\n";
     else
         cout << "Bob " << bob << "\n";
+
     return 0;
 }
 ```
@@ -520,28 +631,39 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：删掉所有元音，在每个辅音前加一个 '.'，并把大写转小写。
+ * 思路：逐字符扫描，遇元音跳过，其余输出 '.' + 小写字符即可。
+ */
 
-bool isVowel(char c)
+string s;                        // 输入字符串
+
+bool isVowel(char c)             // 判断是不是元音（大小写都算）
 {
-    c = tolower(c);
-    return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y';
+    c = tolower(c);              // 先统一转小写，只比较一次
+
+    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y')
+        return true;
+
+    return false;
 }
 
 int main()
 {
-    string s;
     cin >> s;
 
-    for (char c : s)
+    for (auto c : s)             // 逐字符处理
     {
-        if (isVowel(c))
+        if (isVowel(c))          // 元音直接丢掉
             continue;
-        cout << "." << (char)tolower(c);
+
+        cout << "." << (char)tolower(c);   // 辅音：点 + 小写
     }
     cout << "\n";
+
     return 0;
 }
 ```
@@ -556,50 +678,63 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 100000              // 最多 10 万人、10 万种物品
+
 using namespace std;
 
-typedef long long ll;
+/*
+ * 题目：N 个人各拥有若干种物品，Q 次查询两种物品，问有多少人同时拥有这两种。
+ * 思路：对每种物品维护一个「拥有它的人」的列表（按人编号从小到大加入，天然有序）。
+ *       查询时取两个列表里较短的那个遍历，在另一个里二分查找。
+ */
 
-int n, m, q;
-vector<vector<int>> who;      // who[i]：拥有物品 i 的人（按编号递增）
+vector<vector<int>> who;         // who[x]：拥有物品 x 的所有人（按编号升序）
+
+int n, m;                        // 人数、物品种类数
+int q;                           // 查询次数
 
 int main()
 {
     cin >> n >> m;
 
-    who.resize(m + 1);
+    who.resize(m + 1);           // 物品编号 1 ~ m
+
     for (int i = 1; i <= n; i++)
     {
         int k;
-        cin >> k;
+        cin >> k;                // 第 i 个人拥有 k 种物品
+
         for (int j = 0; j < k; j++)
         {
             int x;
             cin >> x;
-            who[x].push_back(i);
+
+            who[x].push_back(i); // 物品 x 多了一个拥有者 i
         }
     }
 
     cin >> q;
+
     while (q--)
     {
         int x, y;
         cin >> x >> y;
 
-        // 用人数少的那个列表去另一个里二分查找
-        vector<int> &p = who[x];
-        vector<int> &t = who[y];
-        if (p.size() > t.size())
-            swap(p, t);
+        if (who[x].size() > who[y].size())   // 让 who[x] 是较短的那个
+            swap(who[x], who[y]);
 
-        int cnt = 0;
-        for (int id : p)
+        int cnt = 0;             // 同时拥有 x 和 y 的人数
+
+        for (auto id : who[x])   // 遍历较短列表
         {
-            if (binary_search(t.begin(), t.end(), id))
+            if (binary_search(who[y].begin(), who[y].end(), id))   // 在另一个里二分查找
                 cnt++;
         }
+
         cout << cnt << "\n";
     }
+
     return 0;
 }
 ```
@@ -614,25 +749,37 @@ int main()
 
 ```cpp
 #include <bits/stdc++.h>
+
+#define Maxn 100000              // 最多 10 万个数
+
 using namespace std;
 
 typedef long long ll;
 
-ll a[100005];
+/*
+ * 题目：按绝对值从大到小排序；绝对值相同时原值小的排前面。
+ * 思路：直接写一个比较函数交给 sort 即可。
+ */
 
-bool cmp(ll x, ll y)
+int n = 0;                       // 实际读入了多少个数
+ll a[Maxn + 5];                  // 所有数字
+
+bool cmp(ll x, ll y)             // 自定义比较规则
 {
-    ll ax = llabs(x), ay = llabs(y);
-    if (ax != ay)
-        return ax > ay;      // 绝对值大的在前
-    return x < y;            // 绝对值相同，原值小的在前
+    ll ax = llabs(x);            // 绝对值
+    ll ay = llabs(y);
+
+    if (ax != ay)                // 绝对值不同：大的排前面
+        return ax > ay;
+
+    return x < y;                // 绝对值相同：原值小的排前面
 }
 
 int main()
 {
-    int n = 0;
     ll v;
-    while (cin >> v)
+
+    while (cin >> v)             // 读到文件结束
         a[n++] = v;
 
     sort(a, a + n, cmp);
@@ -644,6 +791,7 @@ int main()
         cout << a[i];
     }
     cout << "\n";
+
     return 0;
 }
 ```
